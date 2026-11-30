@@ -32,6 +32,13 @@ import {act} from 'react'
 ;(globalContext as typeof globalContext & {IS_REACT_ACT_ENVIRONMENT: boolean})
     .IS_REACT_ACT_ENVIRONMENT = true
 
+/**
+ * Prepares a test environment which provides a fresh render container before
+ * and cleans it up after each test.
+ * @param currentBeforeEach - Hook to register setup logic with.
+ * @param currentAfterEach - Hook to register teardown logic with.
+ * @returns Test environment with container, render and hook runner.
+ */
 export const prepareTestEnvironment = (
     currentBeforeEach: typeof beforeEach, currentAfterEach: typeof afterEach
 ): TestEnvironment => {
@@ -95,12 +102,23 @@ export const prepareTestEnvironment = (
             }
             const hookResult = {} as unknown as {value: R}
 
+            /**
+             * Component executing the hook under test and saving its result.
+             * @param properties - Component properties.
+             * @param properties.parameters - Parameters to call the hook with.
+             * @returns Nothing to render.
+             */
             const TestComponent = ({parameters}: {parameters: P}) => {
                 hookResult.value = hook(...parameters)
 
                 return null
             }
 
+            /**
+             * Renders the hook test component (optionally wrapped) with given
+             * parameters.
+             * @param parameters - Parameters to call the hook with.
+             */
             const render = (...parameters: P): void => {
                 let componentElement: (
                     ReactElement<

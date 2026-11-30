@@ -26,6 +26,13 @@ export interface BaseLocator {
     getByRole: Locator['getByRole']
 }
 
+/**
+ * Checks whether both given locators point to the same or an equal node.
+ * @param firstLocator - First locator to compare.
+ * @param secondLocator - Second locator to compare.
+ * @returns A promise resolving to a boolean indicating whether both locators
+ * match the same or an equal node.
+ */
 export const isSameLocator =
     async (firstLocator: Locator, secondLocator: Locator): Promise<boolean> => {
         const firstHandle = await firstLocator.elementHandle()
@@ -42,6 +49,13 @@ export const isSameLocator =
         )
     }
 
+/**
+ * Waits until the network is idle and the optionally given loading spinner
+ * has been detached.
+ * @param page - Page to wait for.
+ * @param loadingSpinner - Optional loading indicator to wait for.
+ * @returns A promise resolving when loading has finished.
+ */
 export const waitForFinishedLoading = async (
     page: Page, loadingSpinner?: Locator
 ) => {
@@ -51,6 +65,11 @@ export const waitForFinishedLoading = async (
         await expect(loadingSpinner).not.toBeAttached()
 }
 
+/**
+ * Formats given date as "YYYY-MM-DD" like playwright expects date inputs.
+ * @param date - Date to format.
+ * @returns Formatted date string.
+ */
 export const formatEndUserDate = (date: Date) =>
     /*
         NOTE: Playwright does not work with the local date time string
@@ -61,6 +80,11 @@ export const formatEndUserDate = (date: Date) =>
     `${String(date.getFullYear())}-` +
     `${String(date.getMonth() + 1).padStart(2, '0')}-` +
     String(date.getDate()).padStart(2, '0')
+/**
+ * Formats given date's time as "HH:MM" like playwright expects time inputs.
+ * @param date - Date to format.
+ * @returns Formatted time string.
+ */
 export const formatEndUserTime = (date: Date) =>
     /*
         NOTE: Playwright does not work with the local date time string
@@ -70,6 +94,10 @@ export const formatEndUserTime = (date: Date) =>
     */
     `${String(date.getHours()).padStart(2, '0')}:` +
     String(date.getMinutes()).padStart(2, '0')
+/**
+ * Forwards all browser console messages of given page to the local console.
+ * @param page - Page to forward console messages from.
+ */
 export const forwardLogging = (page: Page) => {
     page.on(
         'console',

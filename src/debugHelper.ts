@@ -28,6 +28,16 @@ export interface ChangedValue<Type> {
     oldValue: Type
     newValue: Type
 }
+/**
+ * Recursively determines all differences between two values. Plain objects
+ * are compared key by key (including removed keys) until given recursion
+ * limit is reached.
+ * @param oldValue - Previous value.
+ * @param newValue - Current value.
+ * @param path - Key path to given values.
+ * @param recursiveLimit - Maximum number of nested levels to traverse.
+ * @returns List of changed values with their paths and old and new values.
+ */
 export const getChanges = <Type, SubValue>(
     oldValue: Type,
     newValue: Type,
@@ -73,6 +83,11 @@ export const getChanges = <Type, SubValue>(
     return [{oldValue: oldValue, newValue: newValue, path}]
 }
 
+/**
+ * Retrieves the value given in the previous render cycle.
+ * @param value - Current value to remember for the next render cycle.
+ * @returns Value given in the previous render cycle.
+ */
 export const useOldValue = <Type>(value: Type) => {
     const reference = useRef<Type>(undefined)
 
@@ -86,6 +101,12 @@ export const useOldValue = <Type>(value: Type) => {
     return reference.current
 }
 
+/**
+ * Logs all changes of given value compared to the previous render cycle.
+ * @param value - Value to observe.
+ * @param description - Path prefix to use in log messages.
+ * @param recursiveLimit - Maximum number of nested levels to compare.
+ */
 export const useLogChanges = <Type>(
     value: Type, description: Array<string> | string = [], recursiveLimit = 10
 )=> {
