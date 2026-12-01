@@ -38,24 +38,27 @@ Use case
 
 A collection of small React helpers shared by the author's React libraries:
 hooks for stable values and references, an unstyled pagination component,
-debugging hooks to find out why a component renders again, a minimal unit
-test environment for components and hooks and helpers for end-to-end tests
-with [Playwright](https://playwright.dev).
+helpers to pre-render applications into static HTML files, debugging hooks
+to find out why a component renders again, a minimal unit test environment
+for components and hooks and helpers for end-to-end tests with
+[Playwright](https://playwright.dev).
 <!--deDE:
     Eine Sammlung kleiner React-Hilfen, die die React-Bibliotheken des Autors
     gemeinsam nutzen: Hooks für stabile Werte und Referenzen, eine
-    ungestylte Paginierungskomponente, Debugging-Hooks, um herauszufinden,
-    warum eine Komponente erneut rendert, eine minimale
-    Unit-Test-Umgebung für Komponenten und Hooks sowie Hilfen für
-    End-to-End-Tests mit [Playwright](https://playwright.dev).
+    ungestylte Paginierungskomponente, Hilfen zum Vorrendern von Anwendungen
+    in statische HTML-Dateien, Debugging-Hooks, um herauszufinden, warum eine
+    Komponente erneut rendert, eine minimale Unit-Test-Umgebung für
+    Komponenten und Hooks sowie Hilfen für End-to-End-Tests mit
+    [Playwright](https://playwright.dev).
 -->
 <!--frFR:
     Une collection de petits utilitaires React partagés par les bibliothèques
     React de l'auteur: des hooks pour des valeurs et références stables, un
-    composant de pagination sans style, des hooks de débogage pour comprendre
-    pourquoi un composant se rend à nouveau, un environnement minimal de tests
-    unitaires pour composants et hooks ainsi que des aides pour les tests de
-    bout en bout avec [Playwright](https://playwright.dev).
+    composant de pagination sans style, des aides pour pré-rendre des
+    applications en fichiers HTML statiques, des hooks de débogage pour
+    comprendre pourquoi un composant se rend à nouveau, un environnement
+    minimal de tests unitaires pour composants et hooks ainsi que des aides
+    pour les tests de bout en bout avec [Playwright](https://playwright.dev).
 -->
 
 <div class="wd-table-of-contents">
@@ -71,14 +74,17 @@ npm install react-generic-tools clientnode core-js react react-dom
 ```
 
 The test helpers additionally need "jest" with a "jsdom" test environment,
-the end-to-end helpers need "@playwright/test".
+the end-to-end helpers need "@playwright/test" and the pre-rendering helpers
+need a node environment.
 <!--deDE:
     Die Testhilfen benötigen zusätzlich "jest" mit einer
-    "jsdom"-Testumgebung, die End-to-End-Hilfen "@playwright/test".
+    "jsdom"-Testumgebung, die End-to-End-Hilfen "@playwright/test" und die
+    Hilfen zum Vorrendern eine Node-Umgebung.
 -->
 <!--frFR:
     Les aides de test nécessitent en plus "jest" avec un environnement de
-    test "jsdom", les aides de bout en bout "@playwright/test".
+    test "jsdom", les aides de bout en bout "@playwright/test" et les aides de
+    pré-rendu un environnement node.
 -->
 
 Hooks
@@ -90,6 +96,13 @@ Hooks
 - "useReferenceState(initialValue)": Like "useState", but the setter ignores
   "null". Pass the setter as callback reference to keep the last mounted
   element in state.<!--deDE:"useReferenceState(initialValue)": Wie "useState", aber der Setter ignoriert "null". Übergeben Sie den Setter als Callback-Referenz, um das zuletzt eingehängte Element im State zu halten.--><!--frFR:"useReferenceState(initialValue)": Comme "useState", mais le setter ignore "null". Passez le setter comme référence de rappel pour conserver dans l'état le dernier élément monté.-->
+- "useIsMounted()": Returns "false" during server side rendering and the
+  browser's first render (which hydrates pre-rendered markup) and "true"
+  right afterward (before the browser paints). Render content which may be
+  outdated in pre-rendered markup (like the current time) only when mounted.<!--deDE:"useIsMounted()": Liefert "false" beim serverseitigen Rendern und beim ersten Rendern im Browser (das vorgerendertes Markup hydriert) und direkt danach "true" (bevor der Browser zeichnet). Inhalte, die in vorgerendertem Markup veraltet sein können (etwa die aktuelle Uhrzeit), nur im eingehängten Zustand darstellen.--><!--frFR:"useIsMounted()": Retourne "false" lors du rendu côté serveur et du premier rendu dans le navigateur (qui hydrate le balisage pré-rendu) puis "true" juste après (avant que le navigateur ne dessine). N'affichez le contenu qui peut être obsolète dans le balisage pré-rendu (comme l'heure actuelle) qu'une fois monté.-->
+- "useIsomorphicLayoutEffect": "useLayoutEffect" in the browser and
+  "useEffect" without a browser environment (avoids warnings during server
+  side rendering).<!--deDE:"useIsomorphicLayoutEffect": "useLayoutEffect" im Browser und "useEffect" ohne Browserumgebung (vermeidet Warnungen beim serverseitigen Rendern).--><!--frFR:"useIsomorphicLayoutEffect": "useLayoutEffect" dans le navigateur et "useEffect" sans environnement de navigateur (évite des avertissements lors du rendu côté serveur).-->
 
 ```TypeScript
 import {useMemorizedValue, useReferenceState} from 'react-generic-tools'
@@ -160,6 +173,77 @@ shown at the ends and around the current page), "showFirstButton",
     "showFirstButton", "showLastButton", "hidePrevButton", "hideNextButton",
     "disabled" et "className". Rien n'est affiché si tout tient sur une seule
     page.
+-->
+
+<!--|deDE:Vorrendern-->
+<!--|frFR:Pré-rendu-->
+Pre-rendering
+-------------
+
+"react-generic-tools/preRender" (node only) places markup rendered via
+"renderToString" into the HTML document generated by a template engine and
+writes the result to where a web server can serve it (for example trying
+"<location>.html" before falling back to "<directory>/**"). It processes the
+document as plain string (no "jsdom" needed) and does not depend on "react",
+so any React version can be used:
+<!--deDE:
+    "react-generic-tools/preRender" (nur Node) setzt mit "renderToString"
+    gerendertes Markup in das von einer Template-Engine erzeugte
+    HTML-Dokument ein und schreibt das Ergebnis dorthin, wo ein Webserver es
+    ausliefern kann (etwa zuerst "<location>.html", dann "<directory>/**").
+    Das Dokument wird als einfacher String verarbeitet (kein "jsdom" nötig)
+    und das Modul hängt nicht von "react" ab, sodass jede React-Version
+    verwendet werden kann:
+-->
+<!--frFR:
+    "react-generic-tools/preRender" (node uniquement) insère le balisage
+    rendu via "renderToString" dans le document HTML généré par un moteur de
+    templates et écrit le résultat là où un serveur web peut le servir (par
+    exemple d'abord "<location>.html", puis "<directory>/**"). Le document est
+    traité comme simple chaîne (sans "jsdom") et le module ne dépend pas de
+    "react", ainsi toute version de React peut être utilisée:
+-->
+
+```TypeScript
+import {renderToString} from 'react-dom/server'
+import {StaticRouter} from 'react-router'
+import {
+    FALLBACK_FILE_NAME, loadTemplate, writePreRenderedFiles
+} from 'react-generic-tools/preRender'
+
+const template = await loadTemplate(
+    {
+        applicationClassName: 'app',
+        initialDataAttributeName: 'data-initial',
+        preRenderedAttributeName: 'data-pre-rendered'
+    },
+    'index.html'
+)
+const initialData = JSON.parse(template.serializedInitialData)
+
+await writePreRenderedFiles(
+    template,
+    (location) => renderToString(
+        <StaticRouter location={location}>
+            <Application initialData={initialData} />
+        </StaticRouter>
+    ),
+    [{location: '/login'}, {fileName: FALLBACK_FILE_NAME, location: '/'}],
+    'preRendered'
+)
+```
+
+The application's dom node gets the given pre-rendered attribute, so the
+browser can decide to hydrate ("hydrateRoot") instead of rendering again.
+<!--deDE:
+    Der Anwendungsknoten erhält das angegebene Attribut für vorgerendertes
+    Markup, damit der Browser entscheiden kann, zu hydrieren ("hydrateRoot")
+    statt neu zu rendern.
+-->
+<!--frFR:
+    Le nœud de l'application reçoit l'attribut indiqué pour le balisage
+    pré-rendu, afin que le navigateur puisse choisir d'hydrater
+    ("hydrateRoot") au lieu de refaire un rendu.
 -->
 
 <!--|deDE:Fehlersuche-->
@@ -298,4 +382,5 @@ Development
 yarn install
 yarn build
 yarn check
+yarn test
 ```

@@ -112,7 +112,8 @@ export interface TestEnvironment {
                 >
         }
     >(
-        hook: (...parameters: P) => R, options: Partial<TestHookOptions<P, WP>>
+        hook: (...parameters: P) => R,
+        options?: Partial<TestHookOptions<P, WP>>
     ) =>
         TestHookResult<R, P>
 }
