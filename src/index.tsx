@@ -23,7 +23,7 @@ import type {FunctionComponent, ReactElement} from 'react'
 import type {PaginationProperties} from './type'
 
 import {paginate} from 'clientnode'
-import {useMemo, useState} from 'react'
+import {useEffect, useLayoutEffect, useMemo, useState} from 'react'
 // endregion
 // region hooks
 /**
@@ -55,6 +55,36 @@ export const useReferenceState = (function<T = unknown>(initialValue: T) {
         })
     ]
 }) as typeof useState
+/**
+ * Layout effect which falls back to a regular effect if no browser
+ * environment is available (for example during server side rendering) to
+ * avoid warnings. Effects are not executed there anyway.
+ */
+export const useIsomorphicLayoutEffect =
+    typeof window === 'undefined' ? useEffect : useLayoutEffect
+/**
+ * Indicates whether the component has been mounted in the browser. It is
+ * "false" during server side rendering (pre-rendering) and the browser's
+ * first render which hydrates the pre-rendered markup, so both produce the
+ * same markup. Content which may be outdated in pre-rendered markup (like
+ * time dependent data) should only be rendered afterward.
+ * NOTE: A layout effect is used so the following update is rendered
+ * synchronously before the browser paints (no intermediate state is shown
+ * after hydration).
+ * @returns Mounted indicator.
+ */
+export const useIsMounted = (): boolean => {
+    const [mounted, setMounted] = useState(false)
+
+    useIsomorphicLayoutEffect(
+        () => {
+            setMounted(true)
+        },
+        []
+    )
+
+    return mounted
+}
 // endregion
 // region components
 /**

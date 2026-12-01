@@ -29,6 +29,8 @@
     "./debugHelper.js": "./dist/debugHelper.js",
     "./endToEndTestHelper": "./dist/endToEndTestHelper.js",
     "./endToEndTestHelper.js": "./dist/endToEndTestHelper.js",
+    "./preRender": "./dist/preRender.js",
+    "./preRender.js": "./dist/preRender.js",
     "./testHelper": "./dist/testHelper.js",
     "./testHelper.js": "./dist/testHelper.js",
     "./type": "./dist/type.d.ts"
@@ -151,6 +153,7 @@
         "debugHelper": "./debugHelper",
         "endToEndTestHelper": "./endToEndTestHelper",
         "index": "./index.ts",
+      "preRender": "./preRender",
         "testHelper": "./testHelper",
         "type": "./type"
       },
